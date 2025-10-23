@@ -1,0 +1,49 @@
+### model
+model_name_or_path: /home/uav/.cache/modelscope/hub/Qwen/Qwen3-4B-Thinking-2507
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_target: all
+deepspeed: examples/deepspeed/ds_z3_config.json  # choices: [ds_z0_config.json, ds_z2_config.json, ds_z3_config.json]
+
+### dataset
+dataset: test_N_M_3856_relative_simple
+template: qwen3
+cutoff_len: 7168
+max_samples: 100000000
+overwrite_cache: true
+preprocessing_num_workers: 16
+dataloader_num_workers: 0
+
+### output
+output_dir: saves/qwen3-4b-2507/lora/sft
+logging_steps: 50
+save_steps: 500
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: tensorboard  # choices: [none, wandb, tensorboard, swanlab, mlflow]
+save_total_limit: 3
+
+### train
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 2
+learning_rate: 5.0e-5
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+bf16: true
+ddp_timeout: 180000000
+# resume_from_checkpoint: /public/home/huyj2024/LLaMA-Factory/LLaMA-Factory1/LLaMA-Factory/saves/qwen3-32b/lora/sft-3/checkpoint-1000/
+flash_attn: fa2
+
+## eval
+# eval_dataset: alpaca_en_demo
+val_size: 0.1
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 200
